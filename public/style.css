@@ -1,0 +1,26 @@
+:root{--bg:#05070d;--card:#0e1320;--line:#1c2538;--text:#f4f7ff;--mut:#8e9ab5;--blue:#2f7bff;--red:#e50914}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#10234d,var(--bg) 55%) fixed;color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:900px;margin:auto;padding:20px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.logo i{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#0a2a6b);display:grid;place-items:center;font-style:normal;font-size:15px;box-shadow:0 0 24px #2f7bff66}
+.logo b{color:var(--blue)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px;animation:up .6s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.15;margin:0 0 10px}
+h2{font-size:18px;margin:0 0 10px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font-weight:600;font-size:16px;font-family:inherit;color:#fff;background:var(--blue);cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.red{background:var(--red);font-size:18px;padding:16px;width:100%;text-align:center;box-shadow:0 8px 30px #e5091455;margin:8px 0}
+.ghost{background:transparent;border:1px solid var(--line)}
+.sm{padding:8px 12px;font-size:14px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#080c16;color:var(--text);font-size:16px;font-family:inherit;margin:4px 0 10px}
+.mut{color:var(--mut);font-size:14px}.hide{display:none}.warn{border-color:#8a6d1a;background:#1a1606}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.item{background:#0a0f1c;border:1px solid var(--line);border-radius:14px;padding:14px;transition:.2s}
+.item:hover{border-color:var(--blue);transform:translateY(-3px)}
+.tag{font-size:12px;color:var(--blue);font-weight:700;text-transform:uppercase}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.pills button{white-space:nowrap}.pills .on{background:var(--blue);border-color:var(--blue)}

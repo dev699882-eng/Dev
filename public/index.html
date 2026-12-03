@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DevPrime – Class 10 Study Material</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap">
+<div class="top"><div class="logo"><i>DP</i><span>Dev<b>Prime</b></span></div><button id="out" class="btn ghost sm hide">Logout</button></div>
+<section id="gate" class="hide">
+ <div class="card"><h1>Class 10 notes, <span style="color:var(--blue)">free for subscribers.</span></h1>
+ <p class="mut">Subscribe to the DevPrime YouTube channel to unlock Maths, Science, Social Science, English, Hindi and Sanskrit notes, important questions, sample papers and revision notes.</p>
+ <div id="msg" class="card warn hide"></div>
+ <a class="btn red" target="_blank" rel="noopener" href="https://youtube.com/@devprime10?sub_confirmation=1">▶ SUBSCRIBE TO DEVPRIME</a>
+ <a id="verify" class="btn" style="width:100%;text-align:center" href="/auth/google">I Have Subscribed – Verify with Google</a>
+ <p class="mut">We only check whether your account subscribes to @devprime10 (read-only). Nothing is unlocked by clicking a button alone.</p></div>
+ <div id="alt" class="card hide"><h2>Alternative: access code (not verified by YouTube)</h2>
+ <p class="mut">YouTube verification is unavailable right now. If your teacher gave you an access code, enter it below.</p>
+ <input id="code" placeholder="Access code"><button id="go" class="btn">Unlock with code</button><p id="cerr" class="mut"></p></div>
+</section>
+<section id="lib" class="hide">
+ <div id="who" class="mut"></div>
+ <div class="pills" id="subs"></div>
+ <select id="cat"></select><input id="q" placeholder="Search chapters or titles">
+ <div class="grid" id="list"></div>
+</section></div>
+<script>
+const $=s=>document.querySelector(s),H={'x-requested-with':'devprime'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let subs=[],items=[],sub=0;
+async function boot(){
+ const me=await(await fetch('/api/me')).json(),p=new URLSearchParams(location.search);
+ if(me.access||me.admin){$('#lib').classList.remove('hide');$('#out').classList.remove('hide');
+  $('#who').textContent=(me.access==='code'?'Access via code (not YouTube-verified)':'✔ YouTube subscription verified')+(me.user?' · '+me.user.email:'');
+  subs=await(await fetch('/api/subjects')).json();items=await(await fetch('/api/materials')).json();
+  $('#cat').innerHTML='<option value="">All categories</option>'+me.cats.map(c=>`<option>${esc(c)}</option>`).join('');draw();return}
+ $('#gate').classList.remove('hide');
+ const m=$('#msg');
+ if(p.get('notsub')){m.textContent='We checked '+(me.user?me.user.email:'your account')+' and did not find a subscription to @devprime10. Subscribe, then tap “I Have Subscribed” again.';m.classList.remove('hide')}
+ if(p.get('error')||!me.oauth){m.textContent=me.oauth?'Verification failed. Please try again. Note: your Google account needs a YouTube channel/profile.':'Automatic YouTube verification is not configured on this server, so subscriptions cannot be verified yet.';m.classList.remove('hide');$('#alt').classList.remove('hide')}
+ if(!me.oauth)$('#verify').classList.add('hide');
+}
+function draw(){
+ $('#subs').innerHTML=[{id:0,name:'All'},...subs].map(s=>`<button class="btn ghost sm ${s.id===sub?'on':''}" data-s="${s.id}">${esc(s.name)}</button>`).join('');
+ const c=$('#cat').value,q=$('#q').value.toLowerCase();
+ const r=items.filter(i=>(!sub||i.subject_id===sub)&&(!c||i.category===c)&&(i.title+i.chapter).toLowerCase().includes(q));
+ $('#list').innerHTML=r.map(i=>`<div class="item"><div class="tag">${esc(i.subject)} · ${esc(i.category)}</div><b>${esc(i.title)}</b><div class="mut">${esc(i.chapter)}</div><div class="row"><a class="btn sm" target="_blank" href="/api/files/${i.id}">View</a><a class="btn ghost sm" href="/api/files/${i.id}?dl=1">Download</a></div></div>`).join('')||'<p class="mut">No material yet.</p>';
+}
+$('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){sub=+b.dataset.s;draw()}});
+$('#cat').onchange=$('#q').oninput=draw;
+$('#go').onclick=async()=>{const r=await fetch('/api/code',{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify({code:$('#code').value})});r.ok?location.href='/':$('#cerr').textContent='Invalid code.'};
+$('#out').onclick=async()=>{await fetch('/api/logout',{method:'POST',headers:H});location.href='/'};
+boot();
+</script></body></html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DevPrime Admin</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap"><div class="top"><div class="logo"><i>DP</i><span>Dev<b>Prime</b> Admin</span></div><button id="out" class="btn ghost sm hide">Logout</button></div>
+<div id="login" class="card"><h2>Admin login</h2><input id="pw" type="password" placeholder="Password"><button id="in" class="btn">Login</button><p id="err" class="mut"></p></div>
+<div id="panel" class="hide">
+ <div class="card"><h2>Upload PDF</h2><form id="uf"><select name="subject_id" id="us"></select><select name="category" id="uc"></select>
+ <input name="chapter" placeholder="Chapter (e.g. Ch 3 – Pair of Linear Equations)"><input name="title" placeholder="Title" required><input name="file" type="file" accept="application/pdf" required><button class="btn">Upload</button> <span id="um" class="mut"></span></form></div>
+ <div class="card"><h2>Subjects</h2><div id="sl"></div><div class="row"><input id="sn" placeholder="New subject" style="flex:1"><button id="sa" class="btn">Add</button></div></div>
+ <div class="card"><h2>Materials</h2><div id="ml"></div></div>
+ <div class="card"><h2>Access codes (fallback)</h2><div id="cl"></div><div class="row"><input id="cn" placeholder="Label (optional)" style="flex:1"><button id="ca" class="btn">Create code</button></div></div>
+</div></div>
+<script>
+const $=s=>document.querySelector(s),H={'x-requested-with':'devprime'},J={...H,'Content-Type':'application/json'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=u=>fetch(u).then(r=>r.json()),del=u=>fetch(u,{method:'DELETE',headers:H});
+async function load(){
+ const me=await get('/api/me');if(!me.admin)return;
+ $('#login').classList.add('hide');$('#panel').classList.remove('hide');$('#out').classList.remove('hide');
+ const [s,m,c]=await Promise.all([get('/api/subjects'),get('/api/materials'),get('/admin/api/codes')]);
+ $('#us').innerHTML=s.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ $('#uc').innerHTML=me.cats.map(x=>`<option>${esc(x)}</option>`).join('');
+ $('#sl').innerHTML=s.map(x=>`<div class="row">${esc(x.name)} <button class="btn ghost sm" data-d="/admin/api/subjects/${x.id}" data-c="Delete subject and ALL its PDFs?">Delete</button></div>`).join('');
+ $('#ml').innerHTML=m.map(x=>`<div class="row"><span style="flex:1">${esc(x.subject)} · ${esc(x.category)} · ${esc(x.title)}</span><button class="btn ghost sm" data-d="/admin/api/materials/${x.id}" data-c="Delete this PDF?">Delete</button></div>`).join('')||'<p class="mut">Nothing uploaded.</p>';
+ $('#cl').innerHTML=c.map(x=>`<div class="row"><b>${esc(x.code)}</b> <span class="mut">${esc(x.label)}</span><button class="btn ghost sm" data-d="/admin/api/codes/${x.code}">Delete</button></div>`).join('');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(b&&(!b.dataset.c||confirm(b.dataset.c))){await del(b.dataset.d);load()}});
+$('#in').onclick=async()=>{const r=await fetch('/admin/login',{method:'POST',headers:J,body:JSON.stringify({password:$('#pw').value})});r.ok?load():$('#err').textContent='Wrong password or too many attempts.'};
+$('#out').onclick=async()=>{await fetch('/admin/logout',{method:'POST',headers:H});location.reload()};
+$('#sa').onclick=async()=>{await fetch('/admin/api/subjects',{method:'POST',headers:J,body:JSON.stringify({name:$('#sn').value})});$('#sn').value='';load()};
+$('#ca').onclick=async()=>{await fetch('/admin/api/codes',{method:'POST',headers:J,body:JSON.stringify({label:$('#cn').value})});$('#cn').value='';load()};
+$('#uf').onsubmit=async e=>{e.preventDefault();$('#um').textContent='Uploading…';const r=await fetch('/admin/api/materials',{method:'POST',headers:H,body:new FormData(e.target)});const j=await r.json();$('#um').textContent=r.ok?'Uploaded ✔':j.error;if(r.ok){e.target.reset();load()}};
+load();
+</script></body></html>
